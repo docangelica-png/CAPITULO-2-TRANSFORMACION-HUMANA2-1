@@ -1,0 +1,147 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Taller Práctico – Capítulo 2: Para Reflexionar</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:106px 14px 48px;font-family:"Segoe UI",system-ui,sans-serif;color:#3B281E;background:linear-gradient(125deg,#FFFDF8 0%,#FFE6A8 28%,#FFD0C7 62%,#BCEBFF 100%);background-size:160% 160%;animation:luz 14s ease-in-out infinite alternate}
+@keyframes luz{0%{background-position:0% 40%}100%{background-position:100% 60%}}
+#bar{position:fixed;top:0;left:0;right:0;z-index:20;padding:10px 14px;background:linear-gradient(90deg,#D99B26 0%,#F26A5A 52%,#38BDF8 100%);color:#FFFDF8;border-bottom:2px solid #FFFDF8}
+.row{max-width:860px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#prog{max-width:860px;margin:8px auto 0;height:8px;border-radius:99px;background:rgba(255,253,248,.4);overflow:hidden}
+#fill{display:block;height:100%;width:0;background:#FFFDF8;transition:width .3s}
+main{max-width:860px;margin:auto;display:grid;gap:16px}
+.card{background:#FFFDF8;border:2px solid #F2C46D;border-radius:22px;padding:20px;box-shadow:0 10px 24px rgba(217,155,38,.16),0 4px 12px rgba(242,106,90,.12)}
+.hero{text-align:center}
+h1{margin:6px 0;color:#B8522E}
+.orn{color:#F26A5A;font-size:1.2rem;letter-spacing:.22rem}
+select,input,textarea{font:inherit;color:#3B281E;background:#FFFDF8;border:2px solid #F2C46D;border-radius:14px;padding:10px 12px}
+select{padding:6px 10px;border-color:#FFFDF8}
+textarea,input{width:100%}
+textarea{resize:vertical;line-height:1.5}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{border:1px solid #FFFDF8;border-radius:99px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;color:#FFFDF8;background:linear-gradient(135deg,#F26A5A 0%,#D99B26 100%)}
+.cielo{background:linear-gradient(135deg,#38BDF8 0%,#D99B26 100%)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+@media print{#bar,.btns{display:none!important}body{padding:10px;background:#FFFDF8}}
+</style>
+</head>
+<body>
+<header id="bar">
+  <div class="row">
+    <select id="voz">
+      <option value="es-CO-F">Español Colombia dulce · Mujer</option>
+      <option value="es-CO-M">Español Colombia dulce · Hombre</option>
+      <option value="en-US-F">English · Female</option>
+      <option value="en-US-M">English · Male</option>
+    </select>
+    <div class="btns" style="margin:0">
+      <button type="button" id="bTodo">🔊 Escuchar todo</button>
+      <button type="button" id="bStop" class="cielo">⏹ Detener</button>
+    </div>
+  </div>
+  <div id="prog"><i id="fill"></i></div>
+</header>
+<main id="app"></main>
+<script>
+const K="ao_cap2_limpio_v1",$=id=>document.getElementById(id);
+const TX={
+  es:{
+    kicker:"Capítulo 2 · Guía práctica",
+    title:"Reflexión personal",
+    sub:"Cambio interior y bienestar cotidiano",
+    qs:["Pregunta 1: sentido del cambio propio","Pregunta 2: avances recientes","Pregunta 3: hábitos por dejar atrás","Pregunta 4: vida deseada al avanzar","Pregunta 5: paso concreto esta semana"],
+    listen:"🔊 Escuchar",mic:"🗣️ Mi respuesta",all:"🔊 Escuchar todo",stop:"⏹ Detener",
+    nom:"Nombre completo *",fec:"Fecha",mail:"Correo",wa:"WhatsApp",pdf:"Imprimir/Guardar PDF",rst:"Reiniciar"
+  },
+  en:{
+    kicker:"Chapter 2 · Practice guide",
+    title:"Personal reflection",
+    sub:"Inner growth and daily well-being",
+    qs:["Question 1: meaning of personal growth","Question 2: recent positive steps","Question 3: habits to release","Question 4: life ahead after change","Question 5: one small step this week"],
+    listen:"🔊 Listen",mic:"🗣️ My answer",all:"🔊 Listen all",stop:"⏹ Stop",
+    nom:"Full name *",fec:"Date",mail:"Email",wa:"WhatsApp",pdf:"Print/Save PDF",rst:"Reset"
+  }
+};
+let st={nom:"",fec:new Date().toISOString().slice(0,10),r:["","","","",""]};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+const lang=()=>$("voz").value.startsWith("es")?"es":"en";
+const save=()=>{localStorage.setItem(K,JSON.stringify(st));prog()};
+const prog=()=>{
+  const n=st.r.filter(x=>x.trim()).length+(st.nom.trim()?1:0);
+  $("fill").style.width=(n/6*100)+"%";
+};
+function vozReal(val){
+  const vs=speechSynthesis.getVoices()||[];
+  const es=val.startsWith("es"),fem=val.endsWith("F");
+  const pool=vs.filter(v=>v.lang.toLowerCase().slice(0,2)===(es?"es":"en"));
+  const nat=pool.filter(v=>/online|natural|neural|google/i.test(v.name));
+  const lista=nat.length?nat:pool;
+  const rxF=/salome|camila|dalia|elvira|paloma|helena|sabina|paulina|sofia|maria|aria|jenny|ava|emma|sonia|libby|samantha/i;
+  const rxM=/gonzalo|alvaro|jorge|tomas|alonso|diego|carlos|andres|andrew|brian|christopher|guy|ryan|eric|roger|steffan/i;
+  const f=lista.filter(v=>rxF.test(v.name));
+  const m=lista.filter(v=>rxM.test(v.name));
+  if(fem)return f[0]||lista[0]||null;
+  return m[0]||f[0]||lista[0]||null;
+}
+function hablar(txt){
+  speechSynthesis.cancel();
+  const val=$("voz").value,u=new SpeechSynthesisUtterance(txt),vc=vozReal(val);
+  u.lang=val.startsWith("es")?"es-CO":"en-US";
+  if(vc){u.voice=vc;u.lang=vc.lang}
+  u.pitch=1.0;u.rate=0.96;
+  speechSynthesis.speak(u);
+}
+function render(){
+  const L=lang(),t=TX[L];
+  document.documentElement.lang=L;
+  $("bTodo").textContent=t.all;$("bStop").textContent=t.stop;
+  const h=`<section class="card hero"><p><b>${t.kicker}</b></p><h1>${t.title}</h1><div class="orn">❧ ♡ ❧</div><p>${t.sub}</p></section>`+
+    t.qs.map((q,i)=>`<section class="card"><label for="q${i}"><b>${q}</b></label><textarea id="q${i}" rows="3">${st.r[i]||""}</textarea><div class="btns"><button type="button" data-r="${i}">${t.listen}</button><button type="button" data-m="${i}" class="cielo">${t.mic}</button></div></section>`).join("")+
+    `<section class="card"><div class="grid2"><div><label for="nom"><b>${t.nom}</b></label><input id="nom" value="${st.nom}"></div><div><label for="fec"><b>${t.fec}</b></label><input id="fec" type="date" value="${st.fec}"></div></div><div class="btns"><button type="button" id="bMail">${t.mail}</button><button type="button" id="bWa">${t.wa}</button><button type="button" id="bPdf" class="cielo">${t.pdf}</button><button type="button" id="bRst">${t.rst}</button></div></section>`;
+  $("app").innerHTML=h;
+  t.qs.forEach((_,i)=>$("q"+i).oninput=e=>{st.r[i]=e.target.value;save()});
+  $("nom").oninput=e=>{st.nom=e.target.value;save()};
+  $("fec").oninput=e=>{st.fec=e.target.value;save()};
+  document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const i=+b.dataset.r;hablar(st.r[i].trim()||t.qs[i])});
+  document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR)return alert("Chrome / Edge");
+    const r=new SR();r.lang=L==="es"?"es-CO":"en-US";
+    r.onresult=e=>{const i=+b.dataset.m;st.r[i]=(st.r[i]+" "+e.results[0][0].transcript).trim();render();save()};
+    r.start();
+  });
+  const res=()=>st.nom+" | "+st.fec+"\n"+st.r.map((x,i)=>(i+1)+". "+x).join("\n");
+  $("bMail").onclick=()=>{
+    if(!st.nom.trim())return alert(t.nom);
+    location.href="mailto:"+"docangelica2411"+"@"+"gmail.com"+"?subject="+encodeURIComponent(t.title)+"&body="+encodeURIComponent(res());
+  };
+  $("bWa").onclick=()=>{
+    if(!st.nom.trim())return alert(t.nom);
+    const cv=document.createElement("canvas");cv.width=1080;cv.height=1080;
+    const g=cv.getContext("2d"),gr=g.createLinearGradient(0,0,1080,1080);
+    gr.addColorStop(0,"#FFFDF8");gr.addColorStop(.5,"#FFE6A8");gr.addColorStop(1,"#BCEBFF");
+    g.fillStyle=gr;g.fillRect(0,0,1080,1080);
+    g.fillStyle="#FFFDF8";g.fillRect(56,56,968,968);
+    g.strokeStyle="#D99B26";g.lineWidth=8;g.strokeRect(56,56,968,968);
+    g.fillStyle="#B8522E";g.font="bold 44px Segoe UI";g.fillText(t.title,96,140);
+    g.fillStyle="#3B281E";g.font="26px Segoe UI";let y=210;
+    res().split("\n").forEach(ln=>{for(let i=0;i<ln.length;i+=54){g.fillText(ln.slice(i,i+54),96,y);y+=38}y+=12});
+    const a=document.createElement("a");a.download="tarjeta-capitulo-2.png";a.href=cv.toDataURL("image/png");a.click();
+    window.open("https:"+"/"+"/"+"wa.me/"+"573004219017?text="+encodeURIComponent(res()),"_blank");
+  };
+  $("bPdf").onclick=()=>window.print();
+  $("bRst").onclick=()=>{localStorage.removeItem(K);location.reload()};
+  prog();
+}
+$("voz").onchange=()=>{render();hablar(lang()==="es"?"Hola, listo en español.":"Hello, ready in English.")};
+$("bTodo").onclick=()=>{const t=TX[lang()];hablar(t.qs.map((q,i)=>q+". "+(st.r[i]||"")).join(" "))};
+$("bStop").onclick=()=>speechSynthesis.cancel();
+speechSynthesis.onvoiceschanged=()=>{};
+render();
+</script>
+</body>
+</html>
+
